@@ -1,6 +1,6 @@
 #!/bin/sh
 # L3 Debloat by soybean_alien
-# MIT License
+# GPL-3.0 License
 # sh build-all.sh <work folder> <themes folder>: builds every picked theme, four Chrome windows at a time.
 here=$(cd "$(dirname "$0")" && pwd); work=$1; out=$2
 nums=$(python -c "import json,sys;print(' '.join(map(str,json.load(open(sys.argv[1])))))" "$here/picks.json")

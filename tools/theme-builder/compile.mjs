@@ -1,5 +1,5 @@
 // L3 Debloat by soybean_alien
-// MIT License
+// GPL-3.0 License
 // node compile.mjs <port> <work folder> <drawing numbers...>
 // Photographs each drawing in headless Chrome: its still background, every digit of every number, and every state of every meter.
 import { spawn } from 'node:child_process';

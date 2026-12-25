@@ -1,5 +1,5 @@
 // L3 Debloat by soybean_alien
-// MIT License
+// GPL-3.0 License
 // Runs inside the page. Finds what changes with the readings in one drawing, so compile.mjs can photograph it piece by piece.
 document.getElementById('defs').innerHTML = DEFS;
 const GLYPHS = '0123456789.-', PAD = 96;

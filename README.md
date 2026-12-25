@@ -146,4 +146,4 @@ Unofficial; not affiliated with Lian Li or HWiNFO. The plain stats theme follows
 by HouSisong (MIT). The sensor driver is [PawnIO](https://pawnio.eu) by namazso (GPL-2.0; its modules LGPL-2.1). The built-in themes' lettering is drawn with typefaces from
 [Google Fonts](https://fonts.google.com) (listed in [fonts.css](tools/theme-builder/fonts.css)) & stored as pictures. Written with help from Claude Code (Opus 5.6 & Fable 5.2).
 
-MIT License.
+[GPL-3.0 License](LICENSE).

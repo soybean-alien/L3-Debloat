@@ -1,5 +1,5 @@
 // L3 Debloat by soybean_alien
-// MIT License
+// GPL-3.0 License
 using System.Drawing.Drawing2D;
 
 namespace L3Debloat;

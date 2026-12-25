@@ -1,5 +1,5 @@
 # L3 Debloat by soybean_alien
-# MIT License
+# GPL-3.0 License
 #
 # Publishes the app and builds the installer into artifacts\installer. Needs the .NET 8 SDK and Inno Setup 6.
 # -Private keeps Lian Li's artwork and writes to artifacts\private: only for your own PC.

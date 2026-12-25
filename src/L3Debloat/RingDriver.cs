@@ -1,5 +1,5 @@
 // L3 Debloat by soybean_alien
-// MIT License
+// GPL-3.0 License
 namespace L3Debloat;
 
 /// <summary>Keeps the screen's 60-LED ring (USB 0416:8050) dark. There is no setting for it. "Off" is resent every second or so,

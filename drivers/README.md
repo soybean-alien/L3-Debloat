@@ -1,7 +1,7 @@
 # Sensor driver files
 
 L3 Debloat reads the CPU and RAM sensors through [PawnIO](https://pawnio.eu), an open-source driver signed by Microsoft.
-These files are the official, unmodified releases by namazso. L3 Debloat itself is separate MIT-licensed software that
+These files are the official, unmodified releases by namazso. L3 Debloat itself is separate GPL-3.0-licensed software that
 only talks to the driver.
 
 | File | What it is | Version | License | Source |

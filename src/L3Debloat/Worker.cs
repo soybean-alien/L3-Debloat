@@ -1,5 +1,5 @@
 // L3 Debloat by soybean_alien
-// MIT License
+// GPL-3.0 License
 namespace L3Debloat;
 
 public sealed record Status(string Screen, string Lights, string Fans, string Sensors, Readings? Readings);

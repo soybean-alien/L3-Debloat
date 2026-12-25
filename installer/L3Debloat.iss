@@ -1,5 +1,5 @@
 ; L3 Debloat by soybean_alien
-; MIT License
+; GPL-3.0 License
 ;
 ; Build with installer\build.ps1, which publishes the app first.
 ; Lian Li's artwork is left out. /DPrivate keeps it, for a PC that already has it: never publish that one.

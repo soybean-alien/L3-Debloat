@@ -1,5 +1,5 @@
 // L3 Debloat by soybean_alien
-// MIT License
+// GPL-3.0 License
 namespace L3Debloat;
 
 /// <summary>Shows PcInfo in three columns. Any value can be selected and copied.</summary>

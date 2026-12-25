@@ -1,5 +1,5 @@
 // L3 Debloat by soybean_alien
-// MIT License
+// GPL-3.0 License
 using System.Runtime.InteropServices;
 
 // The app runs as administrator, so it only loads Windows' own copies of the libraries it calls, NVIDIA's included.

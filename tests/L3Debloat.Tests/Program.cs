@@ -1,5 +1,5 @@
 // L3 Debloat by soybean_alien
-// MIT License
+// GPL-3.0 License
 //
 // dotnet run                 offline checks, no hardware touched
 // dotnet run -- render DIR   also saves every theme and the mini panel with sample numbers

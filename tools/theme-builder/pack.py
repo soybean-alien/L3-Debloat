@@ -1,5 +1,5 @@
 # L3 Debloat by soybean_alien
-# MIT License
+# GPL-3.0 License
 # python pack.py <work folder>[;<second work folder>...] <themes folder> <drawing numbers...>
 # Turns what compile.mjs photographed into a theme folder the app reads, then checks it against true renders.
 # A drawing is taken from the last work folder that has it.
