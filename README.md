@@ -2,7 +2,7 @@
 
 ![L3 Debloat: 90 built-in themes, temps you can trust, checked against HWiNFO](assets/banner.png)
 
-<p align="center"><img src="assets/L3-Debloat-Stack.svg" alt="Built with JavaScript, C#, Python"></p>
+<p align="center"><img src="assets/L3-Debloat-Stack.svg" alt="Built with C# 81.1%, JavaScript 9.6%, Python 6.0%"></p>
 
 A small replacement for Lian Li's L-Connect 3, for owners of the **Lian Li 8.8" Universal Screen**.
 
