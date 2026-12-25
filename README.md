@@ -77,9 +77,8 @@ It has no third-party packages. It talks to the screen, ring, lights & fans thro
 | GPU clock | 687 MHz | 2745 MHz |
 | GPU memory clock | 2125 MHz | 1875 MHz |
 
-Same PC, different days, so this isn't a side-by-side accuracy test. L3 Debloat's column is a ten-second average at rest on
-12/25/2026. L-Connect 3's is the one set it saved to its own sensor file, seconds after it started on 12/21/2026: the graphics card
-was idle, the CPU was not & the RAM was set to a faster speed.
+This shows the discrepancy between the two sets of numbers, not accuracy under the same load. Same PC: L3 Debloat idle on 12/25/2026,
+L-Connect 3 from its own sensor file on 12/21/2026, with the CPU at 39% & the RAM at a faster speed.
 
 L3 Debloat was also read at the same moments as HWiNFO 8.70 on 12/25/2026, at rest & with six CPU threads kept busy:
 temperatures agreed within 0.3 °C & power within 2 W. CPU clock & voltage jump many times a second at rest & each program catches
