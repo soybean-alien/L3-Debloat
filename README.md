@@ -12,8 +12,8 @@ It came out of daily use of this screen with the stock app. If any of these soun
 
 | With L-Connect 3 | With L3 Debloat |
 |---|---|
-| **The app isn't very good.** Background services and a bundled copy of OpenRGB, to show a few numbers. On the PC this was made for, those numbers were way off, even though L-Connect 3 has [used HWiNFO's sensor kit since 2025](https://lian-li.com/l-connect3/l3-changelog/). One difference: for CPU usage it shows "CPU Utility" by default, which can read much higher | One small app in the tray. No service, no account, no network access. It reads the chips directly, with HWiNFO as the yardstick ([results](#readings-compared-with-hwinfo)) |
-| **The themes are lacking** | 90 built-in themes, a stats theme with 18 readings in dark or light, or your own picture |
+| **The stock app provided is lackluster.** Background services and a bundled copy of OpenRGB, to show a few numbers. On the screen this was made for, those numbers were way off, even though L-Connect 3 has [used HWiNFO's sensor kit since 2025](https://lian-li.com/l-connect3/l3-changelog/). One difference: for CPU usage it shows "CPU Utility" by default, which can read much higher | One small app in the tray. No service, no account, no network access. It reads the chips directly, with HWiNFO as the yardstick ([results](#readings-compared-with-hwinfo)) |
+| **The themes are lacking** | 90 built-in themes, designed with Anthropic's Claude Opus 5.6 and Fable 5.2 and way better than the stock ones from Lian Li. Plus a stats theme with 18 readings in dark or light, or your own picture |
 | **There's no real off switch for the RGB ring on the screen.** You have to pick a color and turn its brightness down to 0, and that doesn't always work | The ring is off, always. That's the default and the only setting |
 
 ![The stats theme, dark](assets/stats-dark.png)
@@ -47,7 +47,8 @@ middle of sending it a picture, so quit L3 Debloat from its window or tray menu,
 - **Sensors:** six readings each for the GPU, RAM and CPU, on the screen and in a mini panel that stays on top of other
   windows. A reading your hardware doesn't give is taken from [HWiNFO](https://www.hwinfo.com/) if it runs, and shows `--`
   if it doesn't. Details: [docs/SENSORS.md](docs/SENSORS.md).
-- **Lights** (Gigabyte motherboard with its LED headers, and paired wireless fans): one colour and its brightness.
+- **PC lighting: not working as intended.** The app has a colour and brightness control for a Gigabyte motherboard, its LED
+  headers and paired wireless fans, but don't count on it. This app is made for the screen.
 - **Wireless fans** (already paired): one speed for all, or follow the motherboard.
 - **PC info:** models, serial numbers, BIOS, firmware and driver versions in one window. Nothing is saved or sent.
 
@@ -90,7 +91,7 @@ Made and tested on one PC: Ryzen 9 5900XT, X570 AORUS MASTER, DDR4, RTX 5080, sc
 | 90 built-in themes | Every one is drawn with four sets of readings by the offline checks; not all looked at on the real screen |
 | All 18 built-in readings | Read on the real PC and compared with HWiNFO, GPU at rest only |
 | Readings taken from HWiNFO | Offline checks with sample values only |
-| Motherboard lights | White confirmed; other colours and off not checked |
+| PC lighting | **Not working as intended.** The motherboard turned white, but the fans on its LED headers stayed red. Other colours and off not checked |
 | Own picture, other orientations | Not tested on the real screen |
 | Wireless fans | **Not tested on hardware**; written from how L-Connect behaves |
 
