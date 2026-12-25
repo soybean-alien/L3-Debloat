@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationIcon>..\..\assets\L3Debloat.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+    <Product>L3 Debloat</Product>
+    <Authors>soybean_alien</Authors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Lian Li's artwork is only copied when the PC has it; the installer leaves it out unless told otherwise. -->
+    <Content Include="..\..\themes\**\background.png;..\..\themes\**\theme.json;..\..\themes\**\glyphs.png;..\..\themes\**\meters.bin" Link="themes\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\drivers\*" Link="drivers\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

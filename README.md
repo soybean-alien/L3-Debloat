@@ -1,0 +1,143 @@
+# L3 Debloat by soybean_alien
+
+![L3 Debloat: 90 built-in themes, temps you can trust, checked against HWiNFO](assets/banner.png)
+
+A small replacement for Lian Li's L-Connect 3, for owners of the **Lian Li 8.8" Universal Screen**.
+
+## Why it exists
+
+It came out of daily use of this screen with the stock app. If any of these sound familiar, it's for you:
+
+| With L-Connect 3 | With L3 Debloat |
+|---|---|
+| **The app isn't very good.** Services in the background, plus its own copies of OpenRGB and HWiNFO's kit, to show a few numbers | One small app in the tray. No service, no account, no network access |
+| **The themes are lacking** | 90 built-in themes, a stats theme with 18 readings in dark or light, or your own picture |
+| **There's no option to kill the RGB ring on the screen** | The ring is off, always. That's the default and the only setting |
+| **The sensor readings were way off** on the PC this was made for | Reads the chips directly, and uses HWiNFO as the yardstick ([results](#readings-compared-with-hwinfo)) |
+
+![The stats theme, dark](assets/stats-dark.png)
+![The stats theme, light](assets/stats-light.png)
+
+Both use sample numbers.
+
+## Install
+
+1. Quit L-Connect 3 first, or uninstall it: only one program can use the screen at a time. To stop it without uninstalling,
+   run this in an administrator PowerShell: `Stop-Service LConnectServiceWatcher, LConnectService`
+2. Run `L3-Debloat-Setup-0.1.0.exe`. It isn't code-signed, so Windows may say it doesn't know the publisher.
+3. Leave **Start L3 Debloat with Windows** ticked if you want it in the tray after every sign-in. You can change it later
+   with the tick box at the bottom of the app's window.
+
+Setup also installs [PawnIO](drivers/README.md), the small open-source driver that reads the CPU and RAM sensors, if the PC
+doesn't have it. Uninstalling L3 Debloat leaves PawnIO in place, because other programs may use it; remove it from Windows'
+list of installed apps. The app needs administrator rights because that driver only answers administrators.
+
+**Minimize** sends the app to the tray; **close** quits it. Keep it running: it updates the numbers and keeps the ring dark.
+
+### If the screen stops answering
+
+Unplug the screen's USB cable, wait 10 seconds and plug it back in. The screen can jam when a program is stopped in the
+middle of sending it a picture, so quit L3 Debloat from its window or tray menu, not from Task Manager.
+
+## What it does
+
+- **Screen:** pick a theme from one list. Set orientation, brightness, contrast and white tone (cool to warm).
+- **Screen ring:** always off.
+- **Sensors:** six readings each for the GPU, RAM and CPU, on the screen and in a mini panel that stays on top of other
+  windows. A reading your hardware doesn't give is taken from [HWiNFO](https://www.hwinfo.com/) if it runs, and shows `--`
+  if it doesn't. Details: [docs/SENSORS.md](docs/SENSORS.md).
+- **Lights** (Gigabyte motherboard with its LED headers, and paired wireless fans): one colour and its brightness.
+- **Wireless fans** (already paired): one speed for all, or follow the motherboard.
+- **PC info:** models, serial numbers, BIOS, firmware and driver versions in one window. Nothing is saved or sent.
+
+It has no third-party packages. It talks to the screen, ring, lights and fans through the USB drivers Windows already uses.
+
+## Readings compared with HWiNFO
+
+Both programs read the same PC at the same moments on 12/25/2026: about ten seconds at rest, then ten with six CPU threads
+kept busy. HWiNFO 8.70, averages:
+
+| Reading | L3 Debloat, rest | HWiNFO, rest | L3 Debloat, busy | HWiNFO, busy |
+|---|---|---|---|---|
+| CPU temperature | 52.6 °C | 52.4 °C | 71.7 °C | 71.6 °C |
+| CPU power | 73.7 W | 75.7 W | 118.9 W | 118.5 W |
+| CPU usage | 5.5% | 6.3% | 23.8% | 24.0% |
+| CPU fan | 1972 RPM | 1972 RPM | 1974 RPM | 1973 RPM |
+| CPU voltage | 1.35 V | 1.45 V | 1.40 V | 1.41 V |
+| RAM temperature (hottest module) | 37.4 °C | 37.4 °C | 37.5 °C | 37.5 °C |
+| RAM used | 12.8 GB | 12.8 GB | 13.6 GB | 13.6 GB |
+| RAM clock | 1067 MHz | 1067 MHz | 1067 MHz | 1067 MHz |
+| RAM voltage | 1.24 V | 1.24 V | 1.24 V | 1.24 V |
+| GPU temperature | 24 °C | 24.3 °C | 24 °C | 24.3 °C |
+| GPU power | 41.3 W | 41.3 W | 40.2 W | 40.2 W |
+| GPU fan | 2207 RPM | 2197 RPM | 2137 RPM | 2143 RPM |
+| GPU clock | 687 MHz | 666 MHz | 604 MHz | 591 MHz |
+| GPU memory clock | 2125 MHz | 2125 MHz | 2125 MHz | 2125 MHz |
+
+RAM usage and free RAM agree too. CPU clock and voltage jump many times a second at rest, and each program catches a different
+moment. The graphics card was idle in both runs, so its readings haven't been compared under load, and GPU usage was 0% in both.
+
+## Tested so far
+
+Made and tested on one PC: Ryzen 9 5900XT, X570 AORUS MASTER, DDR4, RTX 5080, screen firmware `lianli88_0001_0023`.
+
+| Part | State |
+|---|---|
+| Stats theme, live numbers, ring off | Works on the real screen |
+| Installer and desktop shortcut | Works on the real PC |
+| Start with Windows, in the tray | Works, checked with a restart |
+| 90 built-in themes | Every one is drawn with four sets of readings by the offline checks; not all looked at on the real screen |
+| All 18 built-in readings | Read on the real PC and compared with HWiNFO, GPU at rest only |
+| Readings taken from HWiNFO | Offline checks with sample values only |
+| Motherboard lights | White confirmed; other colours and off not checked |
+| Own picture, other orientations | Not tested on the real screen |
+| Wireless fans | **Not tested on hardware**; written from how L-Connect behaves |
+
+## Limits
+
+- Controls fans already paired to the USB dongle. It doesn't pair new ones.
+- Up to 10 wireless devices on one dongle.
+- No screen ring, graphics card or RAM lighting, by choice. How the motherboard's works: [docs/DESKTOP-LIGHTING.md](docs/DESKTOP-LIGHTING.md).
+- No video or fan curves.
+- Every theme is landscape only.
+- The built-in themes are still pictures, also the ones that were designed with motion. Their meters have 101 states; on the
+  heaviest themes a meter keeps every 2nd to 10th state to stay small. The numbers are always exact.
+- Power meters in the built-in themes are full at 400 W for the GPU and 200 W for the CPU; the Glass Cockpit theme's RAM tape assumes 64 GB.
+- Lian Li's own theme pictures aren't included. The app draws its own background for the stats theme.
+- Fan speed can't go below 14%.
+- Built-in CPU and RAM sensors: Ryzen 3000 and 5000 desktop processors with DDR4. CPU fan and RAM voltage also need a
+  Gigabyte board with the IT8688E chip. GPU readings need an NVIDIA card; the memory clock assumes GDDR7.
+
+## Build
+
+Needs the .NET 8 SDK, and [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the installer.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+dotnet run --project tests/L3Debloat.Tests
+```
+
+The first publishes the app and puts the installer in `artifacts\installer`. The second runs the offline checks, which touch no
+hardware.
+
+## Themes
+
+Each folder in `themes/` is one theme: `background.png`, `glyphs.png` (a picture of every digit in each line's own
+lettering), `meters.bin` (a picture for each state of each meter) and `theme.json` (where everything goes). The app only
+puts those pictures together, so it needs no fonts and no drawing code per theme.
+
+They are made by [tools/theme-builder](tools/theme-builder): the drawings are SVG written in JavaScript, and the builder
+photographs them piece by piece in headless Chrome, then checks the result against Chrome's own render. It needs Node 22
+or later, Python with Pillow and NumPy, Chrome, and a connection to load the fonts:
+
+```powershell
+sh tools/theme-builder/build-all.sh C:\temp\theme-work themes
+```
+
+## Credits
+
+Unofficial; not affiliated with Lian Li or HWiNFO. The plain stats theme follows the layout of L-Connect's template 88006 by Lian Li; its artwork isn't included. The compressed colour format is [tinyuz](https://github.com/sisong/tinyuz)
+by HouSisong (MIT). The sensor driver is [PawnIO](https://pawnio.eu) by namazso (GPL-2.0; its modules LGPL-2.1). The built-in themes' lettering is drawn with typefaces from
+[Google Fonts](https://fonts.google.com) (listed in [fonts.css](tools/theme-builder/fonts.css)) and stored as pictures. Written with help from Claude Code (Opus 5.6 and Fable 5.2).
+
+MIT License.

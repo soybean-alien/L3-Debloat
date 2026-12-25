@@ -1,0 +1,14 @@
+bin/
+obj/
+app/
+.vs/
+*.user
+settings.json
+Desktop.ini
+# Lian Li's artwork stays out of git; the built-in themes beside it are our own
+themes/88006/
+themes/88006-inverted/
+mockups/
+artifacts/
+*handoff.md
+docs/BEFORE-UNINSTALLING-LCONNECT.md
