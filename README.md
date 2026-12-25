@@ -8,7 +8,7 @@ A complete replacement for Lian-Li's "L-Connect 3 software utility" for the **Li
 
 ## Why it exists
 
-The idea for this came from daily use of this screen with the stock app. I felt like the screen could display more, look crisper & have brighter/dimmer & contrast selection. Themes were lacking & a pain to find new ones, temperatures were mostly all inaccurate & I wanted the Black & White theme (my favorite) to display MUCH more on the screen at once. If this sounds like something you've wished for, this app was designed for myself, but I'm sharing it with you:
+The idea for this came from daily use of this screen with the stock app. I felt like the screen could display more information, appear more crisp & have brighter/dimmer & contrast selection. Themes were lacking & a pain to find new ones, temperatures were mostly all inaccurate & I wanted the Black & White theme (my favorite) to display MUCH more on the screen at once. If this sounds like something you've wished for, this app was designed for myself, but I'm sharing it with you:
 
 | With L-Connect 3 | With L3 Debloat |
 |---|---|
