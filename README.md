@@ -18,7 +18,7 @@ The idea for this came from daily use of this screen with the stock app. I felt 
 
 ![Before with L-Connect 3: 7 readings on screen. After with L3 Debloat: 18 readings, in black on white & white on black](assets/before-after.png)
 
-All four use sample numbers.
+The before pictures use Lian Li's sample numbers. The after pictures use L3 Debloat's idle readings from [the chart below](#readings-compared-with-l-connect-3).
 
 ## Install
 
