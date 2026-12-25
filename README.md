@@ -1,4 +1,4 @@
-# L3 Debloat by soybean_alien
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/title-dark.svg"><img src="assets/title-light.svg" alt="L3 Debloat"></picture></h1>
 
 ![L3 Debloat: 90 built-in themes, temps you can trust, checked against HWiNFO](assets/banner.png)
 
