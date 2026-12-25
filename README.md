@@ -4,7 +4,7 @@
 
 <p align="center"><img src="assets/L3-Debloat-Stack.svg" alt="Built with C# 81.1%, JavaScript 9.6%, Python 6.0%"></p>
 
-A complete replacement for Lian-Li's "L-Connect 3 software utility" for the **Lian-Li branded 8.8" Universal Screen**; 90 built-in themes, built with Anthrop\c's Claude Opus 5.6 & Fable 5.2, Screen RGB ring around the light is off by default, readings now reported by the most recent version of HWiNFO.
+A complete replacement for Lian-Li's "L-Connect 3 software utility" for the **Lian-Li branded 8.8" Universal Screen**; 90 built-in themes, built with Anthrop\c's Claude Opus 5.6 & Fable 5.2, RGB light ring around the screen is off by default, readings now reported by the most recent version of HWiNFO.
 
 ## Why it exists
 
@@ -16,10 +16,9 @@ The idea for this came from daily use of this screen with the stock app. I felt 
 | **The themes are lacking** | 90 built-in themes, designed with Anthrop\c's Claude Opus 5.6 & Fable 5.2 & way better than the stock ones from Lian Li. Plus a stats theme with 18 readings in dark or light, or your own picture |
 | **There's no real off switch for the RGB ring on the screen.** You have to pick a color & turn its brightness down to 0 & that doesn't always work | The ring is off, always. That's the default & the only setting |
 
-![The stats theme, dark](assets/stats-dark.png)
-![The stats theme, light](assets/stats-light.png)
+![Before with L-Connect 3: 7 readings on screen. After with L3 Debloat: 18 readings, in black on white & white on black](assets/before-after.png)
 
-Both use sample numbers.
+All four use sample numbers.
 
 ## Install
 
@@ -143,7 +142,7 @@ sh tools/theme-builder/build-all.sh C:\temp\theme-work themes
 
 ## Credits
 
-Unofficial; not affiliated with Lian Li or HWiNFO. The plain stats theme follows the layout of L-Connect's template 88006 by Lian Li; its artwork isn't included. The compressed colour format is [tinyuz](https://github.com/sisong/tinyuz)
+Unofficial; not affiliated with Lian Li or HWiNFO. The plain stats theme follows the layout of L-Connect's template 88006 by Lian Li; its artwork isn't included in the app & appears only in the before picture, for comparison. The compressed colour format is [tinyuz](https://github.com/sisong/tinyuz)
 by HouSisong (MIT). The sensor driver is [PawnIO](https://pawnio.eu) by namazso (GPL-2.0; its modules LGPL-2.1). The built-in themes' lettering is drawn with typefaces from
 [Google Fonts](https://fonts.google.com) (listed in [fonts.css](tools/theme-builder/fonts.css)) & stored as pictures. Written with help from Claude Code (Opus 5.6 & Fable 5.2).
 
