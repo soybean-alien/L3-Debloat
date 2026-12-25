@@ -12,10 +12,9 @@ It came out of daily use of this screen with the stock app. If any of these soun
 
 | With L-Connect 3 | With L3 Debloat |
 |---|---|
-| **The app isn't very good.** Background services and a bundled copy of OpenRGB, to show a few numbers | One small app in the tray. No service, no account, no network access |
+| **The app isn't very good.** Background services and a bundled copy of OpenRGB, to show a few numbers. On the PC this was made for, those numbers were way off, even though L-Connect 3 has [used HWiNFO's sensor kit since 2025](https://lian-li.com/l-connect3/l3-changelog/). One difference: for CPU usage it shows "CPU Utility" by default, which can read much higher | One small app in the tray. No service, no account, no network access. It reads the chips directly, with HWiNFO as the yardstick ([results](#readings-compared-with-hwinfo)) |
 | **The themes are lacking** | 90 built-in themes, a stats theme with 18 readings in dark or light, or your own picture |
-| **There's no option to kill the RGB ring on the screen** | The ring is off, always. That's the default and the only setting |
-| **The sensor readings were way off** on the PC this was made for, even though L-Connect 3 has [used HWiNFO's sensor kit since 2025](https://lian-li.com/l-connect3/l3-changelog/). One difference: for CPU usage it shows "CPU Utility" by default, which can read much higher | Reads the chips directly, and uses HWiNFO as the yardstick ([results](#readings-compared-with-hwinfo)) |
+| **There's no real off switch for the RGB ring on the screen.** You have to pick a color and turn its brightness down to 0, and that doesn't always work | The ring is off, always. That's the default and the only setting |
 
 ![The stats theme, dark](assets/stats-dark.png)
 ![The stats theme, light](assets/stats-light.png)
