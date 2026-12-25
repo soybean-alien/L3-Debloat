@@ -24,7 +24,7 @@ The before pictures use Lian Li's sample numbers. The after pictures use L3 Debl
 
 1. Quit L-Connect 3 first, or uninstall it: only one program can use the screen at a time. To stop it without uninstalling,
    run this in an administrator PowerShell: `Stop-Service LConnectServiceWatcher, LConnectService`
-2. Download `L3-Debloat-Setup-0.1.0.exe` from [Releases](https://github.com/soybean-alien/L3-Debloat/releases) & run it. It isn't code-signed, so Windows may say it doesn't know the publisher.
+2. Download `L3-Debloat-Setup-0.1.1.exe` from [Releases](https://github.com/soybean-alien/L3-Debloat/releases) & run it. It isn't code-signed, so Windows may say it doesn't know the publisher.
 3. Leave **Start L3 Debloat with Windows** ticked if you want it in the tray after every sign-in. You can change it later
    with the tick box at the bottom of the app's window.
 
