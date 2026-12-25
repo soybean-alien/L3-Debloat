@@ -4,17 +4,17 @@
 
 <p align="center"><img src="assets/L3-Debloat-Stack.svg" alt="Built with C# 81.1%, JavaScript 9.6%, Python 6.0%"></p>
 
-A complete replacement for Lian-Li's "L-Connect 3 software utility" for the **Lian-Li branded 8.8" Universal Screen**; 90 built-in themes, built with Anthrop\c's Claude Opus 5.6 & Fable 5.2, Screen RGB ring light default off, readings checked against the most recent version of HWiNFO.
+A complete replacement for Lian-Li's "L-Connect 3 software utility" for the **Lian-Li branded 8.8" Universal Screen**; 90 built-in themes, built with Anthrop\c's Claude Opus 5.6 & Fable 5.2, Screen RGB ring around the light is off by default, readings now reported by the most recent version of HWiNFO.
 
 ## Why it exists
 
-The idea for this came from daily use of this screen with the stock app. I felt like the screen could display more, look crisper & have brighter/dimmer & contrast selection. Themes were lacking & a pain to find new ones, temperatures were mostly all inaccurate, & I wanted the Black & White theme (my favorite) to display MUCH more on the screen at once. If this sounds like something you've wished for, this app was designed for myself, but I'm sharing it with you:
+The idea for this came from daily use of this screen with the stock app. I felt like the screen could display more, look crisper & have brighter/dimmer & contrast selection. Themes were lacking & a pain to find new ones, temperatures were mostly all inaccurate & I wanted the Black & White theme (my favorite) to display MUCH more on the screen at once. If this sounds like something you've wished for, this app was designed for myself, but I'm sharing it with you:
 
 | With L-Connect 3 | With L3 Debloat |
 |---|---|
 | **The stock app provided is lackluster.** Background services & a bundled copy of OpenRGB, to show a few numbers. On the screen this was made for, those numbers were way off, even though L-Connect 3 has [used HWiNFO's sensor kit since 2025](https://lian-li.com/l-connect3/l3-changelog/). One difference: for CPU usage it shows "CPU Utility" by default, which can read much higher | One small app in the tray. No service, no account, no network access. It reads the chips directly, with HWiNFO as the yardstick ([results](#readings-compared-with-hwinfo)) |
 | **The themes are lacking** | 90 built-in themes, designed with Anthrop\c's Claude Opus 5.6 & Fable 5.2 & way better than the stock ones from Lian Li. Plus a stats theme with 18 readings in dark or light, or your own picture |
-| **There's no real off switch for the RGB ring on the screen.** You have to pick a color & turn its brightness down to 0, & that doesn't always work | The ring is off, always. That's the default & the only setting |
+| **There's no real off switch for the RGB ring on the screen.** You have to pick a color & turn its brightness down to 0 & that doesn't always work | The ring is off, always. That's the default & the only setting |
 
 ![The stats theme, dark](assets/stats-dark.png)
 ![The stats theme, light](assets/stats-light.png)
@@ -45,7 +45,7 @@ middle of sending it a picture, so quit L3 Debloat from its window or tray menu,
 - **Screen:** pick a theme from one list. Set orientation, brightness, contrast & white tone (cool to warm).
 - **Screen ring:** always off.
 - **Sensors:** six readings each for the GPU, RAM & CPU, on the screen & in a mini panel that stays on top of other
-  windows. A reading your hardware doesn't give is taken from [HWiNFO](https://www.hwinfo.com/) if it runs, & shows `--`
+  windows. A reading your hardware doesn't give is taken from [HWiNFO](https://www.hwinfo.com/) if it runs & shows `--`
   if it doesn't. Details: [docs/SENSORS.md](docs/SENSORS.md).
 - **PC lighting: not working as intended.** The app has a colour & brightness control for a Gigabyte motherboard, its LED
   headers & paired wireless fans, but don't count on it. This app is made for the screen.
@@ -76,8 +76,8 @@ kept busy. HWiNFO 8.70, averages:
 | GPU clock | 687 MHz | 666 MHz | 604 MHz | 591 MHz |
 | GPU memory clock | 2125 MHz | 2125 MHz | 2125 MHz | 2125 MHz |
 
-RAM usage & free RAM agree too. CPU clock & voltage jump many times a second at rest, & each program catches a different
-moment. The graphics card was idle in both runs, so its readings haven't been compared under load, & GPU usage was 0% in both.
+RAM usage & free RAM agree too. CPU clock & voltage jump many times a second at rest & each program catches a different
+moment. The graphics card was idle in both runs, so its readings haven't been compared under load & GPU usage was 0% in both.
 
 ## Tested so far
 
@@ -112,7 +112,7 @@ Made & tested on one PC: Ryzen 9 5900XT, X570 AORUS MASTER, DDR4, RTX 5080, scre
 
 ## Build
 
-Needs the .NET 8 SDK, & [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the installer.
+Needs the .NET 8 SDK & [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the installer.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File installer\build.ps1
@@ -128,9 +128,9 @@ Each folder in `themes/` is one theme: `background.png`, `glyphs.png` (a picture
 lettering), `meters.bin` (a picture for each state of each meter) & `theme.json` (where everything goes). The app only
 puts those pictures together, so it needs no fonts & no drawing code per theme.
 
-They are made by [tools/theme-builder](tools/theme-builder): the drawings are SVG written in JavaScript, & the builder
+They are made by [tools/theme-builder](tools/theme-builder): the drawings are SVG written in JavaScript & the builder
 photographs them piece by piece in headless Chrome, then checks the result against Chrome's own render. It needs Node 22
-or later, Python with Pillow & NumPy, Chrome, & a connection to load the fonts:
+or later, Python with Pillow & NumPy, Chrome & a connection to load the fonts:
 
 ```powershell
 sh tools/theme-builder/build-all.sh C:\temp\theme-work themes
