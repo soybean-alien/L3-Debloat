@@ -12,7 +12,7 @@ The idea for this came from daily use of this screen with the stock app. I felt 
 
 | With L-Connect 3 | With L3 Debloat |
 |---|---|
-| **The stock app provided is lackluster.** Background services & a bundled copy of OpenRGB, to show a few numbers. On the screen this was made for, those numbers were way off, even though L-Connect 3 has [used HWiNFO's sensor kit since 2025](https://lian-li.com/l-connect3/l3-changelog/). One difference: for CPU usage it shows "CPU Utility" by default, which can read much higher | One small app in the tray. No service, no account, no network access. It reads the chips directly, with HWiNFO as the yardstick ([results](#readings-compared-with-hwinfo)) |
+| **The stock app provided is lackluster.** Background services & a bundled copy of OpenRGB, to show a few numbers. On the screen this was made for, those numbers were way off, even though L-Connect 3 has [used HWiNFO's sensor kit since 2025](https://lian-li.com/l-connect3/l3-changelog/). One difference: for CPU usage it shows "CPU Utility" by default, which can read much higher | One small app in the tray. No service, no account, no network access. It reads the chips directly, with HWiNFO as the yardstick ([results](#readings-compared-with-l-connect-3)) |
 | **The themes are lacking** | 90 built-in themes, designed with Anthrop\c's Claude Opus 5.6 & Fable 5.2 & way better than the stock ones from Lian Li. Plus a stats theme with 18 readings in dark or light, or your own picture |
 | **There's no real off switch for the RGB ring on the screen.** You have to pick a color & turn its brightness down to 0 & that doesn't always work | The ring is off, always. That's the default & the only setting |
 
@@ -54,30 +54,36 @@ middle of sending it a picture, so quit L3 Debloat from its window or tray menu,
 
 It has no third-party packages. It talks to the screen, ring, lights & fans through the USB drivers Windows already uses.
 
-## Readings compared with HWiNFO
+## Readings compared with L-Connect 3
 
-Both programs read the same PC at the same moments on 12/25/2026: about ten seconds at rest, then ten with six CPU threads
-kept busy. HWiNFO 8.70, averages:
+| Reading | L3 Debloat, idle | L-Connect 3, on record |
+|---|---|---|
+| CPU temperature | 52.6 °C | 62.0 °C |
+| CPU usage | 5.5% | 39.0% |
+| CPU power | 73.7 W | 141.7 W |
+| CPU fan | 1972 RPM | 2351 RPM |
+| CPU clock (fastest core) | 4423 MHz | 4570 MHz |
+| CPU voltage | 1.35 V | 1.38 V |
+| RAM temperature (hottest module) | 37.4 °C | 39.8 °C |
+| RAM usage | 20.1% | 15.5% |
+| RAM used | 12.8 GB | 9.9 GB |
+| RAM free | 51.1 GB | 54.0 GB |
+| RAM clock | 1067 MHz | 1788 MHz |
+| RAM voltage | 1.24 V | 1.38 V |
+| GPU temperature | 24.0 °C | 26.2 °C |
+| GPU usage | 0% | 1% |
+| GPU power | 41.3 W | 51.3 W |
+| GPU fan | 2207 RPM | 1635 RPM |
+| GPU clock | 687 MHz | 2745 MHz |
+| GPU memory clock | 2125 MHz | 1875 MHz |
 
-| Reading | L3 Debloat, rest | HWiNFO, rest | L3 Debloat, busy | HWiNFO, busy |
-|---|---|---|---|---|
-| CPU temperature | 52.6 °C | 52.4 °C | 71.7 °C | 71.6 °C |
-| CPU power | 73.7 W | 75.7 W | 118.9 W | 118.5 W |
-| CPU usage | 5.5% | 6.3% | 23.8% | 24.0% |
-| CPU fan | 1972 RPM | 1972 RPM | 1974 RPM | 1973 RPM |
-| CPU voltage | 1.35 V | 1.45 V | 1.40 V | 1.41 V |
-| RAM temperature (hottest module) | 37.4 °C | 37.4 °C | 37.5 °C | 37.5 °C |
-| RAM used | 12.8 GB | 12.8 GB | 13.6 GB | 13.6 GB |
-| RAM clock | 1067 MHz | 1067 MHz | 1067 MHz | 1067 MHz |
-| RAM voltage | 1.24 V | 1.24 V | 1.24 V | 1.24 V |
-| GPU temperature | 24 °C | 24.3 °C | 24 °C | 24.3 °C |
-| GPU power | 41.3 W | 41.3 W | 40.2 W | 40.2 W |
-| GPU fan | 2207 RPM | 2197 RPM | 2137 RPM | 2143 RPM |
-| GPU clock | 687 MHz | 666 MHz | 604 MHz | 591 MHz |
-| GPU memory clock | 2125 MHz | 2125 MHz | 2125 MHz | 2125 MHz |
+Same PC, different days, so this isn't a side-by-side accuracy test. L3 Debloat's column is a ten-second average at rest on
+12/25/2026. L-Connect 3's is the one set it saved to its own sensor file, seconds after it started on 12/21/2026: the graphics card
+was idle, the CPU was not & the RAM was set to a faster speed.
 
-RAM usage & free RAM agree too. CPU clock & voltage jump many times a second at rest & each program catches a different
-moment. The graphics card was idle in both runs, so its readings haven't been compared under load & GPU usage was 0% in both.
+L3 Debloat was also read at the same moments as HWiNFO 8.70 on 12/25/2026, at rest & with six CPU threads kept busy:
+temperatures agreed within 0.3 °C & power within 2 W. CPU clock & voltage jump many times a second at rest & each program catches
+a different moment. The graphics card was idle in both runs, so its readings haven't been compared under load.
 
 ## Tested so far
 
