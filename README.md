@@ -2,6 +2,8 @@
 
 ![L3 Debloat: 90 built-in themes, temps you can trust, checked against HWiNFO](assets/banner.png)
 
+<p align="center"><img src="assets/L3-Debloat-Stack.svg" alt="Built with JavaScript, C#, Python"></p>
+
 A small replacement for Lian Li's L-Connect 3, for owners of the **Lian Li 8.8" Universal Screen**.
 
 ## Why it exists
@@ -24,7 +26,7 @@ Both use sample numbers.
 
 1. Quit L-Connect 3 first, or uninstall it: only one program can use the screen at a time. To stop it without uninstalling,
    run this in an administrator PowerShell: `Stop-Service LConnectServiceWatcher, LConnectService`
-2. Run `L3-Debloat-Setup-0.1.0.exe`. It isn't code-signed, so Windows may say it doesn't know the publisher.
+2. Download `L3-Debloat-Setup-0.1.0.exe` from [Releases](https://github.com/soybean-alien/L3-Debloat/releases) and run it. It isn't code-signed, so Windows may say it doesn't know the publisher.
 3. Leave **Start L3 Debloat with Windows** ticked if you want it in the tray after every sign-in. You can change it later
    with the tick box at the bottom of the app's window.
 
