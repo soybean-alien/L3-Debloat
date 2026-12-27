@@ -2,7 +2,7 @@
 
 ![L3 Debloat: 90 built-in themes, temps you can trust, checked against HWiNFO](assets/banner.png)
 
-<p align="center"><img src="assets/L3-Debloat-Stack.svg" alt="Built with C# 81.1%, JavaScript 9.6%, Python 6.0%"></p>
+<p align="center"><img src="assets/L3-Debloat-Stack.svg" alt="Built with C# 81.6%, JavaScript 9.3%, Python 5.8%"></p>
 
 A complete replacement for Lian-Li's "L-Connect 3 software utility" for the **Lian-Li branded 8.8" Universal Screen**; 90 built-in themes, built with Anthrop\c's Claude Opus 5.6 & Fable 5.2, RGB light ring around the screen is off by default, readings now reported by the most recent version of HWiNFO.
 
@@ -18,7 +18,10 @@ The idea for this came from daily use of this screen with the stock app. I felt 
 
 ![Before with L-Connect 3: 7 readings on screen. After with L3 Debloat: 18 readings, in black on white & white on black](assets/before-after.png)
 
-The before pictures use Lian Li's sample numbers. The after pictures use L3 Debloat's idle readings from [the chart below](#readings-compared-with-l-connect-3).
+The before pictures use Lian Li's sample numbers. The after pictures use L3 Debloat's own readings from 12/27/2026, near idle. Temperatures & usages
+turn green, yellow or red with the load ([switch points](docs/SENSORS.md#differences-from-the-original-theme)).
+
+This layout is newer than the 0.1.1 download. Until the next release, [build it](#build) to get it.
 
 ## Install
 
@@ -83,6 +86,8 @@ L3 Debloat was also read at the same moments as HWiNFO 8.70 on 12/25/2026, at re
 temperatures agreed within 0.3 °C & power within 2 W. CPU clock & voltage jump many times a second at rest & each program catches
 a different moment. The graphics card was idle in both runs, so its readings haven't been compared under load.
 
+The newer layout shows CAS latency, RAM speed in MT/s, the busiest core & video memory used in place of the voltages, the RAM clock in MHz & the GPU memory clock.
+
 ## Tested so far
 
 Made & tested on one PC: Ryzen 9 5900XT, X570 AORUS MASTER, DDR4, RTX 5080, screen firmware `lianli88_0001_0023`.
@@ -93,7 +98,8 @@ Made & tested on one PC: Ryzen 9 5900XT, X570 AORUS MASTER, DDR4, RTX 5080, scre
 | Installer & desktop shortcut | Works on the real PC |
 | Start with Windows, in the tray | Works, checked with a restart |
 | 90 built-in themes | Every one is drawn with four sets of readings by the offline checks; not all looked at on the real screen |
-| All 18 built-in readings | Read on the real PC & compared with HWiNFO, GPU at rest only |
+| All 18 built-in readings | Read on the real PC. All but the three newest were compared with HWiNFO, GPU at rest only |
+| Video memory used, CAS latency, busiest core (the newest) | Video memory matched NVIDIA's own tool, CAS latency matches the memory's rating; busiest core not compared |
 | Readings taken from HWiNFO | Offline checks with sample values only |
 | PC lighting | **Not working as intended.** The motherboard turned white, but the fans on its LED headers stayed red. Other colours & off not checked |
 | Own picture, other orientations | Not tested on the real screen |
@@ -140,10 +146,37 @@ or later, Python with Pillow & NumPy, Chrome & a connection to load the fonts:
 sh tools/theme-builder/build-all.sh C:\temp\theme-work themes
 ```
 
-## Credits
+## Declaration of GenAI usage
+
+All ideas and decisions steered by soybean_alien in cooperation with:
+
+### Claude Opus 5.6
+
+- **Devices:** the screen, ring & wireless fan drivers, plus the fix for a jammed screen
+- **Sensors:** the built-in readings, HWiNFO fallback & steadier CPU fan reading
+- **Stats themes:** black & white versions, 6 per square layout & stop light colors
+- **App:** the window, mini panel, PC info & start with Windows
+- **Installer:** setup, desktop shortcut & releases
+- **Branding:** the icon, banner & language panel
+- **Testing:** offline checks & the HWiNFO comparison
+- **README:** wording, comparison table, readings chart, before & after picture & this declaration
+
+### Claude Fable 5.2
+
+- **Built-in themes:** the 90 designs & the builder that turns them into pictures
+- **Theme list:** loading & drawing the built-in themes in the app
+- **Stats themes:** the green, purple & red component colors
+- **PC lighting:** the motherboard's own lights
+- **Research:** why the fans on the LED headers stay red
+
+### Claude Haiku 5.5
+
+- **Research:** public facts on motherboard lighting, HWiNFO & the fan hub
+
+## License
+
+[GPL-3.0 License](LICENSE).
 
 Unofficial; not affiliated with Lian Li or HWiNFO. The plain stats theme follows the layout of L-Connect's template 88006 by Lian Li; its artwork isn't included in the app & appears only in the before picture, for comparison. The compressed colour format is [tinyuz](https://github.com/sisong/tinyuz)
 by HouSisong (MIT). The sensor driver is [PawnIO](https://pawnio.eu) by namazso (GPL-2.0; its modules LGPL-2.1). The built-in themes' lettering is drawn with typefaces from
-[Google Fonts](https://fonts.google.com) (listed in [fonts.css](tools/theme-builder/fonts.css)) & stored as pictures. Written with help from Claude Code (Opus 5.6 & Fable 5.2).
-
-[GPL-3.0 License](LICENSE).
+[Google Fonts](https://fonts.google.com) (listed in [fonts.css](tools/theme-builder/fonts.css)) & stored as pictures.
