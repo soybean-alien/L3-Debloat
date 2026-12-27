@@ -11,11 +11,13 @@ namespace L3Debloat;
 /// CPU usage and RAM amounts from Windows.</summary>
 public sealed class BuiltInSensors : IDisposable
 {
-    const int GraphicsClock = 0, MemoryClock = 2;
+    const int GraphicsClock = 0;
     const double MB = 1 << 20;
 
     IntPtr _gpu; // zero while the NVIDIA driver isn't open
+    readonly ulong[] _gpuMemory = new ulong[3]; // total, free and used bytes
     (long Idle, long Total)? _lastCpu;
+    (long Idle, long Total)[]? _lastCores;
 
     public Readings Read()
     {
@@ -25,6 +27,7 @@ public sealed class BuiltInSensors : IDisposable
         return ReadGpu() with
         {
             CpuUsage = ReadCpuUsage(),
+            CpuBusiest = ReadBusiestCore(),
             RamUsage = ram ? (total - free) / total * 100 : null,
             RamUsed = ram ? total - free : null,
             RamFree = ram ? free : null,
@@ -51,8 +54,7 @@ public sealed class BuiltInSensors : IDisposable
                 GpuPower: nvmlDeviceGetPowerUsage(_gpu, out uint milliwatts) == 0 ? milliwatts / 1000.0 : null,
                 GpuFan: FastestFan(),
                 GpuClock: nvmlDeviceGetClockInfo(_gpu, GraphicsClock, out uint clock) == 0 ? clock : null,
-                // GDDR7: the driver gives 8 times the clock HWiNFO shows.
-                GpuMemoryClock: nvmlDeviceGetClockInfo(_gpu, MemoryClock, out uint memoryClock) == 0 ? memoryClock / 8.0 : null);
+                GpuMemoryUsed: nvmlDeviceGetMemoryInfo(_gpu, _gpuMemory) == 0 ? _gpuMemory[2] / MB / 1024 : null);
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { return new Readings(); } // no NVIDIA driver, or a very old one
     }
@@ -124,6 +126,19 @@ public sealed class BuiltInSensors : IDisposable
         return last == null ? null : CpuUsage(last.Value, now);
     }
 
+    /// <summary>The usage of the busiest thread of any core: one full core hardly shows in the usage of the whole processor.</summary>
+    double? ReadBusiestCore()
+    {
+        const int performance = 8, size = 6; // per thread: idle, kernel and user time, then three values not used here
+        var times = new long[Environment.ProcessorCount * size];
+        if (NtQuerySystemInformation(performance, times, times.Length * sizeof(long), out int length) != 0) return null;
+        var now = new (long Idle, long Total)[length / sizeof(long) / size];
+        for (int i = 0; i < now.Length; i++) now[i] = (times[i * size], times[i * size + 1] + times[i * size + 2]); // kernel time includes idle time
+        var last = _lastCores;
+        _lastCores = now;
+        return last == null ? null : last.Zip(now, CpuUsage).Max();
+    }
+
     public static double? CpuUsage((long Idle, long Total) from, (long Idle, long Total) to) =>
         to.Total <= from.Total ? null : Math.Clamp(100.0 * (1 - (double)(to.Idle - from.Idle) / (to.Total - from.Total)), 0, 100);
 
@@ -155,6 +170,8 @@ public sealed class BuiltInSensors : IDisposable
     static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
     [DllImport("kernel32.dll")]
     static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+    [DllImport("ntdll.dll")]
+    static extern int NtQuerySystemInformation(int kind, [Out] long[] info, int size, out int length);
     [DllImport("nvml.dll")]
     static extern int nvmlInit_v2();
     [DllImport("nvml.dll")]

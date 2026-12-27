@@ -33,10 +33,10 @@ code and driver are closed source and aren't used, copied or taken apart.
 | Readings | Source |
 |---|---|
 | All six GPU readings | The NVIDIA driver (`nvml.dll`) |
-| CPU usage; RAM usage, used, free | Windows' own counters |
-| CPU temperature, power, clock, voltage; RAM clock | The processor's registers, PawnIO module `AMDFamily17` |
+| CPU usage, busiest core; RAM usage, used, free | Windows' own counters |
+| CPU temperature, power, clock; RAM clock, CAS latency | The processor's registers, PawnIO module `AMDFamily17` |
 | RAM temperature | The sensor on each memory module (SMBus), PawnIO module `SmbusPIIX4` |
-| RAM voltage, CPU fan | The motherboard's monitoring chip (IT8688E), PawnIO module `LpcIO` |
+| CPU fan | The motherboard's monitoring chip (IT8688E), PawnIO module `LpcIO` |
 
 PawnIO is an open-source driver signed by Microsoft. It only runs small signed modules, and needs administrator rights.
 L3 Debloat only reads through it: it never changes a voltage, clock or fan. It takes the same locks as other monitoring
@@ -72,7 +72,7 @@ HWiNFO is closed source, so it can't be cut down itself. These settings leave on
 | GPU Power | Physical Memory Used | CPU Package Power |
 | GPU Fan1, GPU Fan2 (the RPM ones) | Physical Memory Available | CPU (the RPM one, on the motherboard's sensor) |
 | GPU Clock | Memory Clock | every Core Clock |
-| GPU Memory Clock | DRAM (the voltage) | CPU Core Voltage (SVI2 TFN), or Vcore |
+| GPU Memory Allocated, or GPU D3D Memory Dedicated on AMD | | |
 
 4. In the general settings, turn on auto start and minimize on startup, and leave Shared Memory Support off.
 
@@ -81,13 +81,27 @@ L3 Debloat's window names any reading it doesn't have.
 ## Reading the numbers
 
 - With several memory modules, GPU fans or CPU cores, the highest value is shown.
-- RAM clock is the real clock. DDR memory transfers twice per clock, so DDR4-3600 shows about 1800 MHz.
-- GPU memory clock follows HWiNFO: the NVIDIA driver's figure divided by 8 (GDDR7). Other tools multiply it, so they show a larger number for the same speed.
-- RAM has no power reading, because DDR4 modules have no power sensor. Voltage is shown instead.
+- RAM speed is in megatransfers per second (MT/s): twice the real clock, because DDR memory transfers twice per clock. DDR4-3600 shows about 3600.
+- BUSIEST CORE is the usage of the busiest thread of any core. One full thread of 32 adds only about 3% to CPU usage.
+- VRAM USED includes the part the NVIDIA driver keeps for itself, so it reaches the card's full size when memory runs out.
+- RAM has no power reading, because DDR4 modules have no power sensor. CAS latency (CL) is shown instead: how many memory clocks a read takes to
+  start. It is the timing in use, not the one on the module's label, and doesn't come from HWiNFO.
 
 ## Differences from the original theme
 
 - **Stats** keeps the original layout, in light (the original) or dark. The GPU's lower card shows GPU usage; the original shows
   video memory use there, which is why it doesn't follow GPU load. RAM gets a small extra line for temperature.
-- **Stats, 6 per square** keeps the theme's three squares, with six cards in each.
+- **Stats, 6 per square** keeps the theme's three squares, with six cards in each. Fans are in RPM and core clocks in MHz; those units
+  are left off the screen to make room for large numbers.
+- In that version, each temperature and usage changes colour like a stop light:
+
+  | | Green | Yellow | Red |
+  |---|---|---|---|
+  | CPU temperature | below 70 °C | 70 to 84 °C | 85 °C and up |
+  | GPU temperature | below 70 °C | 70 to 79 °C | 80 °C and up |
+  | RAM temperature | below 50 °C | 50 to 59 °C | 60 °C and up |
+  | CPU usage | below 50% | 50 to 84% | 85% and up |
+  | GPU usage | 1 to 49%, no colour at 0% | 50% and up | never, as games normally use all of it |
+  | RAM usage | below 70% | 70 to 89% | 90% and up |
+
 - The text uses Agency FB (or Bahnschrift), scaled to match, because the theme's font belongs to L-Connect.

@@ -7,14 +7,14 @@ using System.Runtime.Intrinsics.X86;
 namespace L3Debloat;
 
 /// <summary>
-/// The readings Windows doesn't give, read from the chips through PawnIO: CPU temperature, power, clock, voltage and fan,
-/// and RAM temperature, clock and voltage. Only reads; no setting of any chip is changed.
+/// The readings Windows doesn't give, read from the chips through PawnIO: CPU temperature, power, clock and fan,
+/// and RAM temperature, clock and CAS latency. Only reads; no setting of any chip is changed.
 /// Known chips only: Ryzen 3000 and 5000 desktop processors, DDR4, and the IT8688E on Gigabyte boards.
 /// </summary>
 public sealed class ChipSensors : IDisposable
 {
     const ulong PState = 0xC0010293, PowerUnit = 0xC0010299, PackageEnergy = 0xC001029B;
-    const ulong TemperatureRegister = 0x59800, CoreVoltageRegister = 0x5A010, MemoryClockRegister = 0x50200;
+    const ulong TemperatureRegister = 0x59800, MemoryClockRegister = 0x50200, MemoryTimingRegister = 0x50204;
     static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(900);
 
     // The names other monitoring programs also use, so that only one of them talks to a chip at a time.
@@ -24,6 +24,9 @@ public sealed class ChipSensors : IDisposable
     bool _opened;
     ulong[] _modules = []; // addresses of the RAM modules' temperature sensors
     ulong _monitor; // the monitoring chip's address port, or zero
+    int _searches; // for the monitoring chip
+    double? _fan;
+    int _fanMisses; // in a row
     (ulong Energy, long Time)? _lastEnergy;
     Readings _last = new();
     long _lastTime;
@@ -41,12 +44,17 @@ public sealed class ChipSensors : IDisposable
         Locked(_pciLock, () => r = r with
         {
             CpuTemp = _cpu.Call("ioctl_read_smn", TemperatureRegister) is ulong t ? Temperature((uint)t) : null,
-            CpuVoltage = _cpu.Call("ioctl_read_smn", CoreVoltageRegister) is ulong v ? CoreVoltage((uint)v) : null,
             RamClock = _cpu.Call("ioctl_read_smn", MemoryClockRegister) is ulong m ? MemoryClock((uint)m) : null,
+            RamLatency = _cpu.Call("ioctl_read_smn", MemoryTimingRegister) is ulong l ? CasLatency((uint)l) : null,
         });
         Locked(_smbusLock, () => r = r with { RamTemp = _modules.Select(ReadModule).Max() });
-        if (_monitor != 0) Locked(_isaLock, () => r = r with { CpuFan = ReadFan(), RamVoltage = ReadMonitor(0x26) * 0.012 });
-        return _last = r;
+        // A program that ignores the lock can spoil a search (1 of 12 starts, measured 12/27/2026), so one failure doesn't mean there is no chip.
+        if (_board != null && _monitor == 0 && _searches++ < 10) Locked(_isaLock, FindMonitor);
+        double? fan = null;
+        if (_monitor != 0) Locked(_isaLock, () => fan = ReadFan());
+        _fanMisses = fan == null ? _fanMisses + 1 : 0;
+        if (fan != null || _fanMisses > 5) _fan = fan; // a short miss keeps the last speed
+        return _last = r with { CpuFan = _fan };
     }
 
     void Open()
@@ -67,7 +75,6 @@ public sealed class ChipSensors : IDisposable
         catch (IOException) { Problem = "The drivers folder is missing"; }
 
         if (_smbus != null) Locked(_smbusLock, () => _modules = [.. Enumerable.Range(0x18, 8).Select(a => (ulong)a).Where(a => ReadModule(a) != null)]);
-        if (_board != null) Locked(_isaLock, FindMonitor);
     }
 
     static bool IsKnownProcessor()
@@ -85,9 +92,9 @@ public sealed class ChipSensors : IDisposable
         return (register >> 21) * 0.125 - (shifted ? 49 : 0);
     }
 
-    public static double CoreVoltage(uint register) => 1.55 - (register >> 16 & 0xFF) * 0.00625;
-
     public static double MemoryClock(uint register) => (register & 0x7F) * 100 / 3.0;
+
+    public static double? CasLatency(uint register) => (register & 0x3F) is > 0 and var clocks ? clocks : null;
 
     public static double? CoreClock(uint register) => (register >> 8 & 0x3F) is > 0 and var divider ? (register & 0xFF) * 200.0 / divider : null;
 
@@ -141,7 +148,8 @@ public sealed class ChipSensors : IDisposable
         {
             if (_board.Call("ioctl_superio_inw", 0x20) != 0x8688 || _board.Call("ioctl_find_bars") == null) return;
             _board.Call("ioctl_superio_outb", 0x07, 4); // the part with the sensors
-            if (_board.Call("ioctl_superio_inw", 0x60) is ulong port and >= 0x100 and < 0xFFF8) _monitor = port + 5;
+            // Read twice, because a spoiled address would be kept.
+            if (_board.Call("ioctl_superio_inw", 0x60) is ulong port and >= 0x100 and < 0xFFF8 && _board.Call("ioctl_superio_inw", 0x60) == port) _monitor = port + 5;
         }
         finally { _board.Call("ioctl_superio_outb", 0x02, 0x02); } // closes them
     }
@@ -149,7 +157,13 @@ public sealed class ChipSensors : IDisposable
     double? ReadMonitor(ulong register) =>
         _board!.Call("ioctl_pio_outb", _monitor, register) == null ? null : _board.Call("ioctl_pio_inb", _monitor + 1);
 
-    double? ReadFan() => ReadMonitor(0x0D) is double low && ReadMonitor(0x18) is double high ? FanSpeed((int)high << 8 | (int)low) : null;
+    /// <summary>Tries again when another program spoiled the reading.</summary>
+    double? ReadFan()
+    {
+        for (int i = 0; i < 3; i++)
+            if (ReadMonitor(0x0D) is double low && ReadMonitor(0x18) is double high && FanSpeed((int)high << 8 | (int)low) is double speed) return speed;
+        return null;
+    }
 
     static Mutex? Lock(string name)
     {

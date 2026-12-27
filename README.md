@@ -111,8 +111,8 @@ Made & tested on one PC: Ryzen 9 5900XT, X570 AORUS MASTER, DDR4, RTX 5080, scre
 - Power meters in the built-in themes are full at 400 W for the GPU & 200 W for the CPU; the Glass Cockpit theme's RAM tape assumes 64 GB.
 - Lian Li's own theme pictures aren't included. The app draws its own background for the stats theme.
 - Fan speed can't go below 14%.
-- Built-in CPU & RAM sensors: Ryzen 3000 & 5000 desktop processors with DDR4. CPU fan & RAM voltage also need a
-  Gigabyte board with the IT8688E chip. GPU readings need an NVIDIA card; the memory clock assumes GDDR7.
+- Built-in CPU & RAM sensors: Ryzen 3000 & 5000 desktop processors with DDR4. CPU fan also needs a
+  Gigabyte board with the IT8688E chip. GPU readings need an NVIDIA card.
 
 ## Build
 

@@ -11,7 +11,8 @@ namespace L3Debloat;
 /// <summary>
 /// L-Connect's black and white stats theme (88006): its background picture, with the numbers drawn here.
 /// The dark version is the same theme with its colours inverted. The detailed version keeps the three squares and puts six cards in each.
-/// In the detailed version, each square's title plate and the line along its left and bottom get the component's colour; everything else stays black and white.
+/// In the detailed version, each square's title plate and the line along its left and bottom get the component's colour, and
+/// the temperatures and usages change colour like a stop light; everything else stays black and white.
 /// </summary>
 public static class StatsTheme
 {
@@ -25,7 +26,7 @@ public static class StatsTheme
         Path.Combine(AppContext.BaseDirectory, "themes", light ? "88006" : "88006-inverted", "background.png");
 
     // The detailed version's cards: two columns, each filled from the top down.
-    const int CardTop = 96, CardHeight = 112, CardStep = 124, ColumnGap = 14;
+    const int CardTop = 96, CardHeight = 112, CardStep = 124, ColumnGap = 14, NumberHeight = 84;
     static readonly (int Left, int Right)[] Squares = [(41, 663), (710, 1218), (1266, 1888)];
 
     static Rectangle Card(int square, int index)
@@ -35,10 +36,28 @@ public static class StatsTheme
         return new Rectangle(left + index / 3 * (width + ColumnGap), CardTop + index % 3 * CardStep, width, CardHeight);
     }
 
-    // The three squares' panels in the picture, and each component's colour in the detailed version: GPU green, RAM purple, CPU red.
+    // The three squares' panels in the picture, and each component's colour in the detailed version: CPU red, GPU green, RAM purple.
     const int PanelBottom = 465;
     static readonly (int Left, int Right, Color Accent)[] Panels =
-        [(24, 679, Color.FromArgb(46, 204, 64)), (695, 1229, Color.FromArgb(165, 95, 240)), (1248, 1903, Color.FromArgb(235, 45, 45))];
+        [(24, 679, Color.FromArgb(235, 45, 45)), (695, 1229, Color.FromArgb(46, 204, 64)), (1248, 1903, Color.FromArgb(165, 95, 240))];
+
+    // Where a temperature (°C) or usage (%) turns yellow and red, for CPU, GPU and RAM.
+    // Red is close to the limit: 90 °C for a Ryzen 9 5900XT, 88 °C for an RTX 5080. RAM may reach 85 °C, but overclocked memory has less margin.
+    // GPU usage never turns red: a game normally uses all of it, and red has to stay rare to be noticed.
+    static readonly (int Yellow, int Red)[] TempLevels = [(70, 85), (70, 80), (50, 60)], UsageLevels = [(50, 85), (50, int.MaxValue), (70, 90)];
+
+    /// <summary>The stop light colour for the number as it is shown, or null for a card without one, a missing reading or an idle GPU.</summary>
+    static Color? StopLight(int square, string label, double? value, bool light)
+    {
+        var levels = label switch { "TEMP" => TempLevels, "USAGE" => UsageLevels, _ => null };
+        if (levels == null || value == null) return null;
+        double shown = Math.Round(value.Value, MidpointRounding.AwayFromZero);
+        if (square == 1 && label == "USAGE" && shown < 1) return null; // an idle GPU is often at 0%
+        // Darker on the light version, to stay readable on white.
+        if (shown >= levels[square].Red) return light ? Color.FromArgb(205, 20, 20) : Color.FromArgb(255, 45, 45);
+        if (shown >= levels[square].Yellow) return light ? Color.FromArgb(200, 115, 0) : Color.FromArgb(255, 205, 0);
+        return light ? Color.FromArgb(0, 125, 45) : Color.FromArgb(60, 220, 90);
+    }
 
     /// <summary>Colours each square's title plate and the line along its left and bottom, which the picture has in white (or black).</summary>
     static void Tint(Bitmap bitmap, bool light)
@@ -140,16 +159,16 @@ public static class StatsTheme
         using var family = new FontFamily(Typeface.Name);
         using var dim = new SolidBrush(Gray(190, light));
 
-        // Draws text with capitals of the given height standing on a baseline, and returns its width.
-        float Text(string text, float x, float baseline, float height, Brush brush, bool alignRight)
+        // Draws text with capitals of the given height standing on a baseline, squeezed if it is wider than there is room for, and returns its width.
+        float Text(string text, float x, float baseline, float height, Brush brush, bool alignRight, float room = float.MaxValue)
         {
             using var path = new GraphicsPath();
             path.AddString(text, family, (int)FontStyle.Bold, 100, PointF.Empty, StringFormat.GenericTypographic);
             using var reference = new GraphicsPath();
             reference.AddString("H", family, (int)FontStyle.Bold, 100, PointF.Empty, StringFormat.GenericTypographic);
             RectangleF bounds = path.GetBounds(), capital = reference.GetBounds();
-            float scale = height / capital.Height, width = bounds.Width * scale;
-            using var place = new Matrix(scale, 0, 0, scale, (alignRight ? x - width : x) - bounds.Left * scale, baseline - capital.Bottom * scale);
+            float scale = height / capital.Height, width = Math.Min(bounds.Width * scale, room), across = bounds.Width > 0 ? width / bounds.Width : scale;
+            using var place = new Matrix(across, 0, 0, scale, (alignRight ? x - width : x) - bounds.Left * across, baseline - capital.Bottom * scale);
             path.Transform(place);
             g.FillPath(brush, path);
             return width;
@@ -161,20 +180,23 @@ public static class StatsTheme
             {
                 var area = Card(square, i);
                 var (label, value, format, unit) = cards[i];
-                bool temperature = i == 0;
-                Text(label, area.Left + 12, area.Top + 27, 16, dim, false);
-                float baseline = area.Bottom - 13, right = area.Right - 14;
-                float unitWidth = Text(unit, right, baseline, temperature ? 40 : 24, dim, true);
-                Text(Format(value, format), right - unitWidth - 8, baseline, temperature ? 84 : 58, light ? Brushes.Black : Brushes.White, true);
+                // The label has the top of the card to itself, so a number can be as wide as the card.
+                Text(label, area.Left + 12, area.Top + 20, 15, dim, false);
+                float baseline = area.Bottom - 4, right = area.Right - 14;
+                using var stopLight = StopLight(square, label, value, light) is { } colour ? new SolidBrush(colour) : null;
+                if (unit != "") right -= Text(unit, right, baseline, 40, stopLight ?? dim, true) + 8;
+                Text(Format(value, format), right, baseline, NumberHeight, stopLight ?? (light ? Brushes.Black : Brushes.White), true, right - area.Left - 10);
             }
         }
 
-        Square(0, ("TEMP", r.GpuTemp, "F0", "°C"), ("USAGE", r.GpuUsage, "F0", "%"), ("POWER", r.GpuPower, "F0", "W"),
-            ("FAN", r.GpuFan, "F0", "RPM"), ("CORE CLOCK", r.GpuClock, "F0", "MHz"), ("MEMORY CLOCK", r.GpuMemoryClock, "F0", "MHz"));
-        Square(1, ("TEMP", r.RamTemp, "F0", "°C"), ("USAGE", r.RamUsage, "F0", "%"), ("USED", r.RamUsed, "F1", "GB"),
-            ("FREE", r.RamFree, "F1", "GB"), ("CLOCK", r.RamClock, "F0", "MHz"), ("VOLTAGE", r.RamVoltage, "F2", "V"));
-        Square(2, ("TEMP", r.CpuTemp, "F0", "°C"), ("USAGE", r.CpuUsage, "F0", "%"), ("POWER", r.CpuPower, "F0", "W"),
-            ("FAN", r.CpuFan, "F0", "RPM"), ("CORE CLOCK", r.CpuClock, "F0", "MHz"), ("VOLTAGE", r.CpuVoltage, "F2", "V"));
+        // Each line is one column, from the top down. Fans are in RPM and clocks in MHz, left out so the numbers can be large.
+        Square(0, ("TEMP", r.CpuTemp, "F0", "°C"), ("POWER", r.CpuPower, "F0", "W"), ("CORE CLOCK", r.CpuClock, "F0", ""),
+            ("USAGE", r.CpuUsage, "F0", "%"), ("FAN", r.CpuFan, "F0", ""), ("BUSIEST CORE", r.CpuBusiest, "F0", "%"));
+        Square(1, ("TEMP", r.GpuTemp, "F0", "°C"), ("POWER", r.GpuPower, "F0", "W"), ("CORE CLOCK", r.GpuClock, "F0", ""),
+            ("USAGE", r.GpuUsage, "F0", "%"), ("FAN", r.GpuFan, "F0", ""), ("VRAM USED", r.GpuMemoryUsed, "F1", "GB"));
+        // DDR memory transfers twice per clock.
+        Square(2, ("TEMP", r.RamTemp, "F0", "°C"), ("CAS LATENCY", r.RamLatency, "'CL'0", ""), ("USED", r.RamUsed, "F1", "GB"),
+            ("USAGE", r.RamUsage, "F0", "%"), ("SPEED", r.RamClock * 2, "F0", "MT/s"), ("FREE", r.RamFree, "F1", "GB"));
     }
 
     /// <summary>The numbers on a transparent 1920x480 picture, to go over the background.</summary>
@@ -210,9 +232,9 @@ public static class StatsTheme
 
         if (content == Content.StatsDetailed)
         {
-            Text("GPU", 348, 33, 28, StringAlignment.Center, title);
-            Text("RAM", 952, 33, 28, StringAlignment.Center, title);
-            Text("CPU", 1578, 33, 28, StringAlignment.Center, title);
+            Text("CPU", 348, 33, 28, StringAlignment.Center, title);
+            Text("GPU", 952, 33, 28, StringAlignment.Center, title);
+            Text("RAM", 1578, 33, 28, StringAlignment.Center, title);
             DrawCards(g, r, light);
             return bitmap;
         }

@@ -6,24 +6,24 @@ using Microsoft.Win32;
 
 namespace L3Debloat;
 
-/// <summary>Everything the app shows. Null means there is no reading. Clocks are in MHz, memory in GB.</summary>
+/// <summary>Everything the app shows. Null means there is no reading. Clocks are in MHz, memory in GB, CAS latency in memory clocks.</summary>
 public sealed record Readings(
-    double? GpuTemp = null, double? GpuUsage = null, double? GpuPower = null, double? GpuFan = null, double? GpuClock = null, double? GpuMemoryClock = null,
-    double? RamTemp = null, double? RamUsage = null, double? RamUsed = null, double? RamFree = null, double? RamClock = null, double? RamVoltage = null,
-    double? CpuTemp = null, double? CpuUsage = null, double? CpuPower = null, double? CpuFan = null, double? CpuClock = null, double? CpuVoltage = null)
+    double? GpuTemp = null, double? GpuUsage = null, double? GpuPower = null, double? GpuFan = null, double? GpuClock = null, double? GpuMemoryUsed = null,
+    double? RamTemp = null, double? RamUsage = null, double? RamUsed = null, double? RamFree = null, double? RamClock = null, double? RamLatency = null,
+    double? CpuTemp = null, double? CpuUsage = null, double? CpuPower = null, double? CpuFan = null, double? CpuClock = null, double? CpuBusiest = null)
 {
     /// <summary>These readings, with the gaps filled from another source.</summary>
     public Readings FilledFrom(Readings? o) => o == null ? this : new(
-        GpuTemp ?? o.GpuTemp, GpuUsage ?? o.GpuUsage, GpuPower ?? o.GpuPower, GpuFan ?? o.GpuFan, GpuClock ?? o.GpuClock, GpuMemoryClock ?? o.GpuMemoryClock,
-        RamTemp ?? o.RamTemp, RamUsage ?? o.RamUsage, RamUsed ?? o.RamUsed, RamFree ?? o.RamFree, RamClock ?? o.RamClock, RamVoltage ?? o.RamVoltage,
-        CpuTemp ?? o.CpuTemp, CpuUsage ?? o.CpuUsage, CpuPower ?? o.CpuPower, CpuFan ?? o.CpuFan, CpuClock ?? o.CpuClock, CpuVoltage ?? o.CpuVoltage);
+        GpuTemp ?? o.GpuTemp, GpuUsage ?? o.GpuUsage, GpuPower ?? o.GpuPower, GpuFan ?? o.GpuFan, GpuClock ?? o.GpuClock, GpuMemoryUsed ?? o.GpuMemoryUsed,
+        RamTemp ?? o.RamTemp, RamUsage ?? o.RamUsage, RamUsed ?? o.RamUsed, RamFree ?? o.RamFree, RamClock ?? o.RamClock, RamLatency ?? o.RamLatency,
+        CpuTemp ?? o.CpuTemp, CpuUsage ?? o.CpuUsage, CpuPower ?? o.CpuPower, CpuFan ?? o.CpuFan, CpuClock ?? o.CpuClock, CpuBusiest ?? o.CpuBusiest);
 
     public IEnumerable<string> Missing() =>
         new (string Name, double? Value)[]
         {
-            ("GPU temperature", GpuTemp), ("GPU usage", GpuUsage), ("GPU power", GpuPower), ("GPU fan", GpuFan), ("GPU clock", GpuClock), ("GPU memory clock", GpuMemoryClock),
-            ("RAM temperature", RamTemp), ("RAM usage", RamUsage), ("RAM used", RamUsed), ("RAM free", RamFree), ("RAM clock", RamClock), ("RAM voltage", RamVoltage),
-            ("CPU temperature", CpuTemp), ("CPU usage", CpuUsage), ("CPU power", CpuPower), ("CPU fan", CpuFan), ("CPU clock", CpuClock), ("CPU voltage", CpuVoltage),
+            ("GPU temperature", GpuTemp), ("GPU usage", GpuUsage), ("GPU power", GpuPower), ("GPU fan", GpuFan), ("GPU clock", GpuClock), ("GPU memory used", GpuMemoryUsed),
+            ("RAM temperature", RamTemp), ("RAM usage", RamUsage), ("RAM used", RamUsed), ("RAM free", RamFree), ("RAM clock", RamClock), ("RAM CAS latency", RamLatency),
+            ("CPU temperature", CpuTemp), ("CPU usage", CpuUsage), ("CPU power", CpuPower), ("CPU fan", CpuFan), ("CPU clock", CpuClock), ("CPU busiest core", CpuBusiest),
         }.Where(r => r.Value == null).Select(r => r.Name);
 }
 
@@ -80,19 +80,17 @@ public sealed partial class Sensors
             GpuPower: First("W", "GPU Power", "Total Graphics Power (TGP)"),
             GpuFan: Highest("RPM", e => e.Label.StartsWith("GPU Fan", StringComparison.Ordinal)),
             GpuClock: First("MHz", "GPU Clock", "GPU Front End Clock"),
-            GpuMemoryClock: First("MHz", "GPU Memory Clock"),
+            GpuMemoryUsed: First("MB", "GPU Memory Allocated", "GPU D3D Memory Dedicated") / 1024,
             RamTemp: Highest("C", Module),
             RamUsage: First("%", "Physical Memory Load"),
             RamUsed: First("MB", "Physical Memory Used") / 1024,
             RamFree: First("MB", "Physical Memory Available") / 1024,
             RamClock: First("MHz", "Memory Clock"),
-            RamVoltage: First("V", "DRAM", "DRAM Voltage"),
             CpuTemp: First("C", "CPU (Tctl/Tdie)", "CPU Package"),
             CpuUsage: First("%", "Total CPU Usage"),
             CpuPower: First("W", "CPU Package Power"),
             CpuFan: First("RPM", "CPU", "CPU Fan", "CPU_FAN"),
-            CpuClock: Highest("MHz", e => CoreClock().IsMatch(e.Label)) ?? First("MHz", "Core Clocks (avg)", "Core Clocks"),
-            CpuVoltage: First("V", "CPU Core Voltage (SVI2 TFN)", "CPU Core Voltage (SVI3 TFN)", "Vcore"));
+            CpuClock: Highest("MHz", e => CoreClock().IsMatch(e.Label)) ?? First("MHz", "Core Clocks (avg)", "Core Clocks"));
     }
 
     [GeneratedRegex(@"^(P-core |E-core |Core )\d+ Clock\b")]

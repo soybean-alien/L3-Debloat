@@ -135,11 +135,9 @@ List<SensorEntry> entries =
     Entry("CPU [#0]: AMD Ryzen 9 5900XT", "Total CPU Usage", "39.0 %", "39"),
     Entry("Memory Timings", "Memory Clock", "1788.2 MHz", "1788.2"),
     Entry("CPU [#0]: AMD Ryzen 9 5900XT: Enhanced", "CPU (Tctl/Tdie)", "62.0 °C", "62"),
-    Entry("CPU [#0]: AMD Ryzen 9 5900XT: Enhanced", "CPU Core Voltage (SVI2 TFN)", "1.381 V", "1.381"),
     Entry("CPU [#0]: AMD Ryzen 9 5900XT: Enhanced", "CPU Package Power", "141.667 W", "141.667"),
     Entry("GIGABYTE X570 AORUS MASTER (ITE IT8688E)", "CPU", "61.0 °C", "61"),
     Entry("GIGABYTE X570 AORUS MASTER (ITE IT8688E)", "CPU", "2351 RPM", "2351"),
-    Entry("GIGABYTE X570 AORUS MASTER (ITE IT8688E)", "DRAM", "1.380 V", "1.38"),
     Entry("DIMM Temperature Sensor", "DIMM[0] Temperature (P0 CHANNEL A/DIMM 0)", "35.8 °C", "35.75"),
     Entry("DIMM Temperature Sensor", "DIMM[2] Temperature (P0 CHANNEL B/DIMM 0)", "39.8 °C", "39.8"),
     Entry("dGPU [#0]: NVIDIA GeForce RTX 5080", "GPU Temperature", "78.8 °F", "78.8"),
@@ -149,13 +147,14 @@ List<SensorEntry> entries =
     Entry("dGPU [#0]: NVIDIA GeForce RTX 5080", "GPU Fan2", "1635 RPM", "1635"),
     Entry("dGPU [#0]: NVIDIA GeForce RTX 5080", "GPU Fan1", "42 %", "42"),
     Entry("dGPU [#0]: NVIDIA GeForce RTX 5080", "GPU Clock", "2745.0 MHz", "2745"),
-    Entry("dGPU [#0]: NVIDIA GeForce RTX 5080", "GPU Memory Clock", "1875.1 MHz", "1875.1"),
+    Entry("dGPU [#0]: NVIDIA GeForce RTX 5080", "GPU Memory Allocated", "2048 MB", "2048"),
     Entry("dGPU [#0]: NVIDIA GeForce RTX 5080", "GPU Memory Usage", "9.9 %", "9.9"),
     Entry("dGPU [#0]: NVIDIA GeForce RTX 5080", "GPU Core Load", "1.0 %", "1"),
 ];
 var picked = Sensors.Pick(entries);
-Check("HWiNFO readings", picked with { GpuTemp = Math.Round(picked.GpuTemp ?? 0, 3) } == new Readings(26, 1, 51.323, 1635, 2745, 1875.1,
-    39.8, 15.5, 10187 / 1024.0, 55269 / 1024.0, 1788.2, 1.38, 62, 39, 141.667, 2351, 4569.9, 1.381) && !picked.Missing().Any());
+Check("HWiNFO readings", picked with { GpuTemp = Math.Round(picked.GpuTemp ?? 0, 3) } == new Readings(26, 1, 51.323, 1635, 2745, 2,
+    39.8, 15.5, 10187 / 1024.0, 55269 / 1024.0, 1788.2, null, 62, 39, 141.667, 2351, 4569.9) && picked.Missing().SequenceEqual(["RAM CAS latency", "CPU busiest core"]));
+picked = picked with { RamLatency = 18, CpuBusiest = 87 }; // come from the processor and Windows, not HWiNFO
 Check("gaps are filled, own readings win", new Readings(GpuTemp: 1).FilledFrom(picked) == picked with { GpuTemp = 1 } && picked.FilledFrom(null) == picked);
 var table = PcInfo.ParseBios([2, 8, 0, 0, 1, 2, 0, 3, .. "Maker\0Default string\0SN1\0\0"u8, 127, 4, 0, 0, 0, 0]);
 Check("BIOS table", table.Count == 2 && table[0].Text(4) == "Maker" && table[0].Text(5) == null && table[0].Text(6) == null && table[0].Text(7) == "SN1" && table[0].Text(40) == null);
@@ -170,12 +169,13 @@ using (var pixel = new Bitmap(3, 1))
     ScreenColor.Apply(pixel, 100, -100);
     Check("cool white", pixel.GetPixel(0, 0) is { B: 255, R: < 170 });
 }
-Check("chip values", ChipSensors.Temperature(0x5A0B0000) == 41 && ChipSensors.CoreVoltage(0x00200000) == 1.35 && ChipSensors.MemoryClock(54) == 1800
+Check("chip values", ChipSensors.Temperature(0x5A0B0000) == 41 && ChipSensors.MemoryClock(54) == 1800
+    && ChipSensors.CasLatency(0x16162A12) == 18 && ChipSensors.CasLatency(0) == null
     && ChipSensors.CoreClock(0x0890) == 3600 && ChipSensors.CoreClock(0) == null);
 Check("RAM module temperature", ChipSensors.ModuleTemperature(0x80C2) == 40 && ChipSensors.ModuleTemperature(0xFFFF) == null && ChipSensors.ModuleTemperature(0) == null);
 Check("fan speed", ChipSensors.FanSpeed(675) == 1000 && ChipSensors.FanSpeed(0xFFFF) == 0 && ChipSensors.FanSpeed(5) == null);
 Check("CPU usage", BuiltInSensors.CpuUsage((100, 200), (175, 300)) == 25 && BuiltInSensors.CpuUsage((1, 2), (1, 2)) == null);
-Check("missing readings are named", Sensors.Pick([.. entries.Where(e => !e.Label.StartsWith("DIMM"))]).Missing().SequenceEqual(["RAM temperature"]));
+Check("missing readings are named", Sensors.Pick([.. entries.Where(e => !e.Label.StartsWith("DIMM"))]).Missing().SequenceEqual(["RAM temperature", "RAM CAS latency", "CPU busiest core"]));
 const string testKey = @"SOFTWARE\L3DebloatTest";
 using (var key = Registry.CurrentUser.CreateSubKey(testKey))
     for (int i = 0; i < entries.Count; i++)
@@ -208,6 +208,26 @@ foreach (var (content, light) in new[] { (Content.Stats, true), (Content.Stats, 
     using var shot = new Bitmap(panel.Width, panel.Height);
     panel.DrawToBitmap(shot, new Rectangle(Point.Empty, panel.Size));
     shot.Save(Path.Combine(folder, $"render-panel{(light ? "Light" : "Dark")}.png"));
+}
+
+// The stop lights: the colour of each temperature and usage, just below, at and above every switch point.
+foreach (bool light in new[] { true, false })
+{
+    string Lights(double? cpu, double? gpu, double? ram, double? cpuUsage, double? gpuUsage, double? ramUsage)
+    {
+        using var numbers = StatsTheme.DrawNumbers(new Readings(CpuTemp: cpu, GpuTemp: gpu, RamTemp: ram, CpuUsage: cpuUsage, GpuUsage: gpuUsage, RamUsage: ramUsage), Content.StatsDetailed, light);
+        return string.Concat(new[] { (41, 345), (710, 957), (1266, 1570), (359, 663), (971, 1218), (1584, 1888) }.Select(card =>
+        {
+            for (int y = 120; y < 205; y += 3)
+                for (int x = card.Item1; x < card.Item2; x++)
+                    if (numbers.GetPixel(x, y) is { A: 255 } p && Math.Max(p.R, p.G) - p.B > 60) return p.R < 100 ? 'G' : p.G > 100 ? 'Y' : 'R';
+            return '-';
+        }));
+    }
+    Check($"stop lights {(light ? "light" : "dark")}", Lights(69.4, 69.4, 49.4, 49.4, 49.4, 69.4) == "GGGGGG" && Lights(69.5, 69.5, 49.5, 49.5, 49.5, 69.5) == "YYYYYY"
+        && Lights(84.4, 79.4, 59.4, 84.4, 84.4, 89.4) == "YYYYYY" && Lights(84.5, 79.5, 59.5, 84.5, 100, 89.5) == "RRRRYR"
+        && Lights(null, null, null, null, null, null) == "------" && Lights(90, 40, null, 10, 60, 95) == "RG-GYR"
+        && Lights(40, 40, 40, 0, 0.4, 0) == "GGGG-G" && Lights(40, 40, 40, 0, 0.5, 0) == "GGGGGG");
 }
 
 // Start with Windows: the task must be valid, never time out, and only run a program that others can't replace.
