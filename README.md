@@ -21,13 +21,11 @@ The idea for this came from daily use of this screen with the stock app. I felt 
 The before pictures use Lian Li's sample numbers. The after pictures use L3 Debloat's own readings from 12/27/2026, near idle. Temperatures & usages
 turn green, yellow or red with the load ([switch points](docs/SENSORS.md#differences-from-the-original-theme)).
 
-This layout is newer than the 0.1.1 download. Until the next release, [build it](#build) to get it.
-
 ## Install
 
 1. Quit L-Connect 3 first, or uninstall it: only one program can use the screen at a time. To stop it without uninstalling,
    run this in an administrator PowerShell: `Stop-Service LConnectServiceWatcher, LConnectService`
-2. Download `L3-Debloat-Setup-0.1.1.exe` from [Releases](https://github.com/soybean-alien/L3-Debloat/releases) & run it. It isn't code-signed, so Windows may say it doesn't know the publisher.
+2. Download `L3-Debloat-Setup-0.1.2.exe` from [Releases](https://github.com/soybean-alien/L3-Debloat/releases) & run it. It isn't code-signed, so Windows may say it doesn't know the publisher.
 3. Leave **Start L3 Debloat with Windows** ticked if you want it in the tray after every sign-in. You can change it later
    with the tick box at the bottom of the app's window.
 
@@ -86,7 +84,7 @@ L3 Debloat was also read at the same moments as HWiNFO 8.70 on 12/25/2026, at re
 temperatures agreed within 0.3 °C & power within 2 W. CPU clock & voltage jump many times a second at rest & each program catches
 a different moment. The graphics card was idle in both runs, so its readings haven't been compared under load.
 
-The newer layout shows CAS latency, RAM speed in MT/s, the busiest core & video memory used in place of the voltages, the RAM clock in MHz & the GPU memory clock.
+Since 0.1.2 the 6 per square layout shows CAS latency, RAM speed in MT/s, the busiest core & video memory used in place of the voltages, the RAM clock in MHz & the GPU memory clock.
 
 ## Tested so far
 
