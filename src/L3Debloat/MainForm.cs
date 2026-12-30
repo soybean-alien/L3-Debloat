@@ -11,7 +11,7 @@ public sealed class MainForm : Form
     MiniPanel? _panel;
     PcInfoForm? _info;
     Readings? _readings;
-    bool _startInTray;
+    bool _startInTray, _exiting;
 
     public MainForm(bool startInTray)
     {
@@ -130,13 +130,18 @@ public sealed class MainForm : Form
         layout.Controls.Add(autostart);
         Controls.Add(layout);
 
-        _tray = new NotifyIcon { Icon = Icon, Text = "L3 Debloat", Visible = startInTray };
+        // Always there, window open or not: its Exit is the only way to quit.
+        _tray = new NotifyIcon { Icon = Icon, Text = "L3 Debloat", Visible = true };
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) Restore(); };
         _tray.ContextMenuStrip = new ContextMenuStrip();
         _tray.ContextMenuStrip.Items.Add("Open", null, (_, _) => Restore());
         _tray.ContextMenuStrip.Items.Add("Mini panel", null, (_, _) => ShowPanel());
         _tray.ContextMenuStrip.Items.Add("PC info", null, (_, _) => ShowInfo());
-        _tray.ContextMenuStrip.Items.Add("Quit", null, (_, _) => Close());
+        _tray.ContextMenuStrip.Items.Add("Exit", null, (_, _) =>
+        {
+            _exiting = true;
+            Close();
+        });
 
         _ = Handle; // the worker reports through this window, so it must exist first
         _worker = new Worker(_settings, status => BeginInvoke(() =>
@@ -160,7 +165,6 @@ public sealed class MainForm : Form
     {
         Show();
         WindowState = FormWindowState.Normal;
-        _tray.Visible = false;
         Activate();
     }
 
@@ -197,22 +201,37 @@ public sealed class MainForm : Form
         _worker.Apply(settings);
     }
 
-    // Minimize goes to the tray, because the screen and fans need the app running. Close quits.
+    // Minimize and the X both go to the tray, because the screen and fans need the app running. Only Exit on the tray menu quits.
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
-        if (WindowState != FormWindowState.Minimized) return;
-        _tray.Visible = true;
+        if (WindowState == FormWindowState.Minimized) Hide();
+    }
+
+    /// <summary>True when a close only hides the window: the user's X or Alt+F4. Exit, Windows shutting down and Task Manager really close.</summary>
+    public static bool HidesOnClose(CloseReason reason, bool exiting) => reason == CloseReason.UserClosing && !exiting;
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (e.Cancel || !HidesOnClose(e.CloseReason, _exiting)) return;
+        e.Cancel = true;
         Hide();
+        SaveSettings(); // the app may now run for weeks before it quits
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _worker.Dispose(); // first: the screen must get the rest of its picture whatever happens next
-        try { _settings.Save(); }
-        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { MessageBox.Show("The settings couldn't be saved: " + x.Message, Text); }
+        SaveSettings();
         _tray.Dispose();
         base.OnFormClosed(e);
+    }
+
+    void SaveSettings()
+    {
+        try { _settings.Save(); }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { MessageBox.Show("The settings couldn't be saved: " + x.Message, Text); }
     }
 
     static Label StatusLabel() => new() { AutoSize = true, MaximumSize = new Size(420, 0), ForeColor = SystemColors.GrayText, Text = "Looking for it...", Margin = new Padding(3, 6, 3, 6) };

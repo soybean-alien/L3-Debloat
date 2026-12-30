@@ -237,6 +237,10 @@ Check("start with Windows task", TaskValue("Command") == @"C:\Program Files\A & 
 string programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
 Check("start with Windows needs an installed copy", Autostart.IsInstalled(programs + @"\L3 Debloat\") && !Autostart.IsInstalled(programs + @" fake\L3 Debloat\") && !Autostart.IsInstalled(AppContext.BaseDirectory));
 
+// The X only hides the window, so the screen keeps its numbers. Exit on the tray menu, Windows shutting down and Task Manager really close it.
+Check("the X hides the window, Exit closes it", MainForm.HidesOnClose(CloseReason.UserClosing, exiting: false) && !MainForm.HidesOnClose(CloseReason.UserClosing, exiting: true)
+    && !MainForm.HidesOnClose(CloseReason.WindowsShutDown, exiting: false) && !MainForm.HidesOnClose(CloseReason.TaskManagerClosing, exiting: false) && !MainForm.HidesOnClose(CloseReason.ApplicationExitCall, exiting: false));
+
 // Every built-in theme must draw whatever it can be given: nothing, zeros, ordinary numbers and everything at its top.
 Readings[] samples =
 [

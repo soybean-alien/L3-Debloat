@@ -33,12 +33,13 @@ Setup also installs [PawnIO](drivers/README.md), the small open-source driver th
 doesn't have it. Uninstalling L3 Debloat leaves PawnIO in place, because other programs may use it; remove it from Windows'
 list of installed apps. The app needs administrator rights because that driver only answers administrators.
 
-**Minimize** sends the app to the tray; **close** quits it. Keep it running: it updates the numbers & keeps the ring dark.
+**Minimize** & **close** both send the app to the tray, where it keeps running: it updates the numbers & keeps the ring dark.
+To quit, right-click its tray icon & choose **Exit**. Do that before running Setup over an installed copy.
 
 ### If the screen stops answering
 
 Unplug the screen's USB cable, wait 10 seconds & plug it back in. The screen can jam when a program is stopped in the
-middle of sending it a picture, so quit L3 Debloat from its window or tray menu, not from Task Manager.
+middle of sending it a picture, so quit L3 Debloat with **Exit** on its tray menu, not from Task Manager.
 
 ## What it does
 
