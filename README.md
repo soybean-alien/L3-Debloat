@@ -2,7 +2,7 @@
 
 ![L3 Debloat: 90 built-in themes, temps you can trust, checked against HWiNFO](assets/banner.png)
 
-<p align="center"><img src="assets/L3-Debloat-Stack.svg" alt="Built with C# 81.6%, JavaScript 9.3%, Python 5.8%"></p>
+<p align="center"><img src="assets/L3-Debloat-Stack.svg" alt="Built with C# 81.7%, JavaScript 9.3%, Python 5.8%"></p>
 
 A complete replacement for Lian-Li's "L-Connect 3 software utility" for the **Lian-Li branded 8.8" Universal Screen**; 90 built-in themes, built with Anthrop\c's Claude Opus 5.6 & Fable 5.2, RGB light ring around the screen is off by default, readings now reported by the most recent version of HWiNFO.
 
@@ -25,7 +25,7 @@ turn green, yellow or red with the load ([switch points](docs/SENSORS.md#differe
 
 1. Quit L-Connect 3 first, or uninstall it: only one program can use the screen at a time. To stop it without uninstalling,
    run this in an administrator PowerShell: `Stop-Service LConnectServiceWatcher, LConnectService`
-2. Download `L3-Debloat-Setup-0.1.2.exe` from [Releases](https://github.com/soybean-alien/L3-Debloat/releases) & run it. It isn't code-signed, so Windows may say it doesn't know the publisher.
+2. Download `L3-Debloat-Setup-0.1.3.exe` from [Releases](https://github.com/soybean-alien/L3-Debloat/releases) & run it. It isn't code-signed, so Windows may say it doesn't know the publisher.
 3. Leave **Start L3 Debloat with Windows** ticked if you want it in the tray after every sign-in. You can change it later
    with the tick box at the bottom of the app's window.
 
@@ -96,6 +96,7 @@ Made & tested on one PC: Ryzen 9 5900XT, X570 AORUS MASTER, DDR4, RTX 5080, scre
 | Stats theme, live numbers, ring off | Works on the real screen |
 | Installer & desktop shortcut | Works on the real PC |
 | Start with Windows, in the tray | Works, checked with a restart |
+| Close to the tray, Exit on the tray menu | Works on the real PC |
 | 90 built-in themes | Every one is drawn with four sets of readings by the offline checks; not all looked at on the real screen |
 | All 18 built-in readings | Read on the real PC. All but the three newest were compared with HWiNFO, GPU at rest only |
 | Video memory used, CAS latency, busiest core (the newest) | Video memory matched NVIDIA's own tool, CAS latency matches the memory's rating; busiest core not compared |
@@ -164,6 +165,7 @@ All ideas and decisions steered by soybean_alien in cooperation with:
 
 - **Built-in themes:** the 90 designs & the builder that turns them into pictures
 - **Theme list:** loading & drawing the built-in themes in the app
+- **App:** close to the tray & Exit on the tray menu
 - **Stats themes:** the green, purple & red component colors
 - **PC lighting:** the motherboard's own lights
 - **Research:** why the fans on the LED headers stay red
